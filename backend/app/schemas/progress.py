@@ -12,6 +12,8 @@ class DailyProgressResponse(BaseModel):
     xp_earned: int
     notes: Optional[str] = None
     mood: Optional[int] = None
+    skipped_tasks: int = 0
+    weak_topics: Optional[List[Any]] = None
 
     class Config:
         from_attributes = True
@@ -71,3 +73,28 @@ class DashboardStats(BaseModel):
     todays_tasks: List[Any]
     recent_achievements: List[Any]
     weekly_progress: List[Any]
+
+
+class DailyExecutionPlan(BaseModel):
+    date: date
+    tasks: List[Any]
+    revision_tasks: List[Any]
+    estimated_minutes: int
+    momentum_message: str
+
+
+class RevisionPlanResponse(BaseModel):
+    due_now: List[Any]
+    this_week: List[Any]
+    weak_topics: List[Any]
+
+
+class AnalyticsResponse(BaseModel):
+    total_users: int
+    active_users_7d: int
+    roadmap_generation_count: int
+    completed_roadmaps: int
+    completed_tasks: int
+    avg_completion_percentage: float
+    retention: List[Any]
+    engagement: List[Any]

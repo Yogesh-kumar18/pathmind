@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from app.core.config import settings
 from app.core.database import create_tables
-from app.api.routes import auth, roadmaps, dashboard, mentor
+from app.api.routes import auth, roadmaps, dashboard, mentor, execution, analytics
 import logging
 
 logging.basicConfig(level=logging.INFO)
@@ -42,6 +42,8 @@ app.include_router(auth.router, prefix="/api/v1")
 app.include_router(roadmaps.router, prefix="/api/v1")
 app.include_router(dashboard.router, prefix="/api/v1")
 app.include_router(mentor.router, prefix="/api/v1")
+app.include_router(execution.router, prefix="/api/v1")
+app.include_router(analytics.router, prefix="/api/v1")
 
 
 @app.get("/")

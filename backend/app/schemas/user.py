@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr
-from typing import Optional
+from typing import Optional, Any, Dict
 from datetime import datetime
 
 
@@ -7,7 +7,8 @@ class UserCreate(BaseModel):
     email: EmailStr
     username: str
     password: str
-    full_name: Optional[str] = None
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
 
 
 class UserLogin(BaseModel):
@@ -19,8 +20,13 @@ class UserResponse(BaseModel):
     id: int
     email: str
     username: str
-    full_name: Optional[str] = None
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
     avatar_url: Optional[str] = None
+    is_email_verified: bool = False
+    study_hours_per_day: float = 2.0
+    learning_preferences: Optional[Dict[str, Any]] = None
+    goals: Optional[str] = None
     xp_points: int
     level: int
     current_streak: int
@@ -32,8 +38,26 @@ class UserResponse(BaseModel):
 
 
 class UserUpdate(BaseModel):
-    full_name: Optional[str] = None
+    username: Optional[str] = None
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
     avatar_url: Optional[str] = None
+    study_hours_per_day: Optional[float] = None
+    learning_preferences: Optional[Dict[str, Any]] = None
+    goals: Optional[str] = None
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
+
+
+class VerifyEmailRequest(BaseModel):
+    token: str
 
 
 class Token(BaseModel):

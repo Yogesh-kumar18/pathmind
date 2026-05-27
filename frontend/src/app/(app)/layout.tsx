@@ -47,6 +47,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   const xpToNextLevel = 500 - (user.xp_points % 500);
   const levelProgress = ((user.xp_points % 500) / 500) * 100;
+  const displayName = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username;
 
   return (
     <div className="min-h-screen bg-pm-bg flex">
@@ -79,10 +80,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <div className="p-4 border-b border-pm-border">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-9 h-9 rounded-full bg-gradient-to-br from-pm-cyan to-pm-violet flex items-center justify-center text-sm font-bold text-white flex-shrink-0">
-                    {(user.full_name || user.username).charAt(0).toUpperCase()}
+                    {displayName.charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0">
-                    <p className="font-semibold text-white text-sm truncate">{user.full_name || user.username}</p>
+                    <p className="font-semibold text-white text-sm truncate">{displayName}</p>
                     <p className="text-xs text-pm-cyan">{getLevelTitle(user.level)} · Lvl {user.level}</p>
                   </div>
                 </div>
@@ -164,7 +165,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
           {/* Avatar */}
           <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pm-cyan to-pm-violet flex items-center justify-center text-xs font-bold text-white cursor-pointer">
-            {(user.full_name || user.username).charAt(0).toUpperCase()}
+            {displayName.charAt(0).toUpperCase()}
           </div>
         </header>
 

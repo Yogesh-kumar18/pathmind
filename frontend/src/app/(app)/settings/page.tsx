@@ -1,14 +1,23 @@
-'use client';
+﻿'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Settings, LogOut, User, Shield, Bell, Palette } from 'lucide-react';
 import { useAuthStore } from '@/lib/store';
+import { authApi } from '@/lib/api';
 
 export default function SettingsPage() {
   const router = useRouter();
   const { user, clearAuth } = useAuthStore();
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [profile, setProfile] = useState({
+    username: user?.username || '',
+    first_name: user?.first_name || '',
+    last_name: user?.last_name || '',
+    study_hours_per_day: user?.study_hours_per_day || 2,
+    goals: user?.goals || '',
+  });
+  const [saving, setSaving] = useState(false);
 
   const handleLogout = () => {
     if (confirmLogout) {
@@ -21,6 +30,18 @@ export default function SettingsPage() {
   };
 
   if (!user) return null;
+  const displayName = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username;
+
+  const saveProfile = async () => {
+    setSaving(true);
+    try {
+      const res = await authApi.updateMe(profile);
+      localStorage.setItem('pathmind_user', JSON.stringify(res.data));
+      window.location.reload();
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="p-6 max-w-2xl mx-auto">
@@ -37,14 +58,30 @@ export default function SettingsPage() {
             </h2>
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 rounded-full bg-gradient-to-br from-pm-cyan to-pm-violet flex items-center justify-center text-xl font-bold text-white">
-                {(user.full_name || user.username).charAt(0).toUpperCase()}
+                {displayName.charAt(0).toUpperCase()}
               </div>
               <div>
-                <p className="font-semibold text-white">{user.full_name || user.username}</p>
+                <p className="font-semibold text-white">{displayName}</p>
                 <p className="text-gray-400 text-sm">@{user.username}</p>
                 <p className="text-gray-500 text-sm">{user.email}</p>
               </div>
             </div>
+          </div>
+
+          <div className="glass-card p-5">
+            <h2 className="font-semibold text-white flex items-center gap-2 mb-4 text-sm">
+              <User className="w-4 h-4 text-pm-cyan" /> Learning Preferences
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input className="pm-input" placeholder="First name" value={profile.first_name} onChange={e => setProfile({ ...profile, first_name: e.target.value })} />
+              <input className="pm-input" placeholder="Last name" value={profile.last_name} onChange={e => setProfile({ ...profile, last_name: e.target.value })} />
+              <input className="pm-input" placeholder="Username" value={profile.username} onChange={e => setProfile({ ...profile, username: e.target.value })} />
+              <input className="pm-input" type="number" min={0.25} step={0.25} placeholder="Study hours/day" value={profile.study_hours_per_day} onChange={e => setProfile({ ...profile, study_hours_per_day: Number(e.target.value) })} />
+            </div>
+            <textarea className="pm-input mt-3 min-h-24" placeholder="Current learning goals" value={profile.goals} onChange={e => setProfile({ ...profile, goals: e.target.value })} />
+            <button onClick={saveProfile} disabled={saving} className="pm-btn-primary mt-3 text-sm">
+              {saving ? 'Saving...' : 'Save changes'}
+            </button>
           </div>
 
           {/* Stats */}
@@ -105,9 +142,10 @@ export default function SettingsPage() {
         </div>
 
         <p className="text-center text-gray-700 text-xs mt-8">
-          PathMind v1.0.0 · Built with FastAPI, Next.js & Ollama
+          PathMind v1.0.0 · Built with FastAPI, Next.js, Neon, Render, and Gemini
         </p>
       </motion.div>
     </div>
   );
 }
+

@@ -57,7 +57,7 @@ export default function MentorPage() {
     } catch {
       setMessages(prev => [...prev, {
         role: 'assistant',
-        content: '⚠️ Could not reach the AI mentor. Please ensure Ollama is running: `ollama serve`',
+        content: 'Could not reach the AI mentor. Please try again in a moment.',
         timestamp: new Date().toISOString(),
       }]);
     } finally {
@@ -197,7 +197,7 @@ export default function MentorPage() {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Ask your mentor anything... (Enter to send, Shift+Enter for newline)"
+                placeholder="Ask me anything"
                 rows={1}
                 className="pm-input resize-none pr-12 min-h-[44px] max-h-32 overflow-y-auto"
                 style={{ height: 'auto' }}
@@ -218,7 +218,7 @@ export default function MentorPage() {
             </button>
           </div>
           <p className="text-xs text-gray-600 mt-2 text-center">
-            Powered by Ollama + Qwen2.5 · Running locally on your machine
+            Powered by Gemini 2.5 Flash
           </p>
         </div>
       </div>

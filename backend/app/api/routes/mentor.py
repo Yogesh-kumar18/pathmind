@@ -10,6 +10,7 @@ from app.models.progress import MentorChat
 from app.models.roadmap import Roadmap
 from app.schemas.progress import MentorMessageRequest
 from app.services.ai_service import ai_service
+from app.services.execution_service import execution_service
 
 router = APIRouter(prefix="/mentor", tags=["mentor"])
 
@@ -51,7 +52,12 @@ async def chat_with_mentor(
         )
         roadmap = roadmap_result.scalar_one_or_none()
         if roadmap:
-            roadmap_context = f"Roadmap: {roadmap.title}\nGoal: {roadmap.target_goal}\nProgress: {roadmap.completion_percentage:.1f}%"
+            roadmap_context = (
+                f"Roadmap: {roadmap.title}\n"
+                f"Goal: {roadmap.target_goal}\n"
+                f"Progress: {roadmap.completion_percentage:.1f}%\n"
+                f"Execution strategy: {roadmap.execution_strategy or 'Not set'}"
+            )
 
     # Add user message
     messages = list(chat.messages or [])
@@ -62,7 +68,20 @@ async def chat_with_mentor(
     })
 
     # Get AI response
-    response = await ai_service.chat_with_mentor(messages, roadmap_context)
+    learner_context = {
+        "user": {
+            "first_name": current_user.first_name,
+            "streak": current_user.current_streak,
+            "longest_streak": current_user.longest_streak,
+            "xp": current_user.xp_points,
+            "study_hours_per_day": current_user.study_hours_per_day,
+            "goals": current_user.goals,
+            "preferences": current_user.learning_preferences,
+        },
+        "today": await execution_service.daily_plan(db, current_user),
+        "revision": await execution_service.revision_plan(db, current_user.id),
+    }
+    response = await ai_service.chat_with_mentor(messages, roadmap_context, learner_context)
 
     # Add assistant message
     messages.append({

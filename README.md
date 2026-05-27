@@ -1,68 +1,97 @@
-# PathMind — AI-Powered Learning Execution System
+# PathMind
 
-> "Students already have resources. They lack structure, execution, and consistency."
+PathMind is an AI-powered learning execution operating system. It helps learners turn long-term goals into daily execution, revision, consistency, and portfolio progress.
 
 ## Stack
-- **Frontend**: Next.js 14, TypeScript, Tailwind CSS, shadcn/ui, Framer Motion
-- **Backend**: FastAPI, Python 3.12, async SQLAlchemy, asyncpg
-- **Database**: PostgreSQL (local)
-- **AI**: Ollama + Qwen2.5 (local inference)
-- **Auth**: JWT
 
-## Quick Start
+- Frontend: Next.js on Vercel
+- Backend: FastAPI on Render
+- Database: Neon PostgreSQL
+- AI: Gemini 2.5 Flash API
+- Auth: JWT
 
-### 1. PostgreSQL Setup
-```bash
-# Create database
-psql -U postgres -c "CREATE DATABASE pathmind;"
-psql -U postgres -c "CREATE USER pathmind_user WITH PASSWORD 'pathmind_pass';"
-psql -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE pathmind TO pathmind_user;"
+## Core Product Direction
+
+PathMind is no longer only a roadmap generator. The roadmap is the starting point; the product value is helping users continue, revise, recover from missed days, and execute consistently.
+
+Current backend capabilities include:
+
+- Gemini-powered roadmap generation
+- Manual user-created roadmaps
+- Editable phases, topics, tasks, milestones, and reorder APIs
+- Daily execution plan endpoint
+- Weekly revision and weak-topic endpoint
+- Streak and XP tracking
+- Mentor chat with roadmap, progress, and revision context
+- Profile/settings API with first and last name fields
+- Forgot password, reset password, welcome email, and email verification hooks
+- Product analytics summary endpoint
+- Render deployment config and Neon-ready database URL handling
+
+## Backend Environment
+
+Create `backend/.env` from the example values:
+
+```env
+DATABASE_URL=postgresql+asyncpg://USER:PASSWORD@HOST.neon.tech/pathmind?ssl=require
+SECRET_KEY=replace-with-a-long-random-secret
+GEMINI_API_KEY=your_api_key
+GEMINI_MODEL=gemini-2.5-flash
+FRONTEND_URL=https://your-vercel-app.vercel.app
+CORS_ORIGINS=["http://localhost:3000","https://your-vercel-app.vercel.app"]
 ```
 
-### 2. Ollama Setup
-```bash
-# Install Ollama from https://ollama.ai
-ollama pull qwen2.5
-ollama serve  # runs on localhost:11434
+Optional email settings:
+
+```env
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USERNAME=apikey-or-user
+SMTP_PASSWORD=secret
+SMTP_FROM_EMAIL=hello@pathmind.ai
+SMTP_USE_TLS=true
 ```
 
-### 3. Backend Setup
+## Local Development
+
+Backend:
+
 ```bash
 cd backend
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
+python -m venv .venv
+.venv/Scripts/activate
 pip install -r requirements.txt
-cp .env.example .env      # edit DB credentials
 alembic upgrade head
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload
 ```
 
-### 4. Frontend Setup
+Frontend:
+
 ```bash
 cd frontend
 npm install
-cp .env.local.example .env.local
-npm run dev   # runs on localhost:3000
+npm run dev
 ```
 
-## Architecture
-```
-pathmind/
-├── backend/
-│   ├── app/
-│   │   ├── api/routes/      # FastAPI routers
-│   │   ├── core/            # config, security, db
-│   │   ├── models/          # SQLAlchemy ORM models
-│   │   ├── schemas/         # Pydantic schemas
-│   │   ├── services/        # business logic
-│   │   └── main.py
-│   ├── alembic/             # DB migrations
-│   └── requirements.txt
-└── frontend/
-    ├── src/
-    │   ├── app/             # Next.js App Router
-    │   ├── components/      # React components
-    │   ├── lib/             # utilities, API client
-    │   └── types/           # TypeScript types
-    └── package.json
-```
+Set `NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1` for local frontend development.
+
+## Deployment
+
+Render:
+
+- Use `render.yaml`.
+- Set `DATABASE_URL` to the Neon pooled or direct async PostgreSQL URL.
+- Set `GEMINI_API_KEY`, `FRONTEND_URL`, and `CORS_ORIGINS`.
+- Build runs `pip install -r requirements.txt && alembic upgrade head`.
+- Start runs `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+
+Vercel:
+
+- Deploy `frontend`.
+- Set `NEXT_PUBLIC_API_URL=https://your-render-service.onrender.com/api/v1`.
+
+Neon:
+
+- Create a Neon project and database.
+- Copy the PostgreSQL connection string.
+- Convert it to the SQLAlchemy async form: `postgresql+asyncpg://...?...ssl=require`.

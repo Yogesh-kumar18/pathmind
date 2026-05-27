@@ -1,12 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from datetime import datetime, date, timezone, timedelta
+import secrets
 from typing import Optional
 from app.models.user import User
 from app.models.progress import DailyProgress, Achievement, UserAchievement
 from app.models.roadmap import Roadmap, RoadmapStatus
 from app.core.security import get_password_hash, verify_password, create_access_token
 from app.schemas.user import UserCreate, UserLogin
+from app.services.email_service import email_service
 import logging
 
 logger = logging.getLogger(__name__)
@@ -27,11 +29,16 @@ class UserService:
             email=user_data.email,
             username=user_data.username,
             hashed_password=get_password_hash(user_data.password),
-            full_name=user_data.full_name,
+            first_name=user_data.first_name,
+            last_name=user_data.last_name,
+            email_verification_token=secrets.token_urlsafe(32),
+            email_verification_sent_at=datetime.now(timezone.utc),
         )
         db.add(user)
         await db.commit()
         await db.refresh(user)
+        await email_service.send_welcome_email(user.email, user.first_name)
+        await email_service.send_verification_email(user.email, user.email_verification_token)
         return user
 
     async def authenticate(self, db: AsyncSession, email: str, password: str) -> Optional[User]:
@@ -40,6 +47,51 @@ class UserService:
         if not user or not verify_password(password, user.hashed_password):
             return None
         return user
+
+    async def update_user(self, db: AsyncSession, user: User, updates) -> User:
+        data = updates.model_dump(exclude_unset=True)
+        if "username" in data and data["username"] != user.username:
+            existing = await db.execute(select(User).where(User.username == data["username"], User.id != user.id))
+            if existing.scalar_one_or_none():
+                raise ValueError("Username is already taken")
+        for key, value in data.items():
+            setattr(user, key, value)
+        await db.commit()
+        await db.refresh(user)
+        return user
+
+    async def request_password_reset(self, db: AsyncSession, email: str) -> None:
+        result = await db.execute(select(User).where(User.email == email))
+        user = result.scalar_one_or_none()
+        if not user:
+            return
+        user.password_reset_token = secrets.token_urlsafe(32)
+        user.password_reset_sent_at = datetime.now(timezone.utc)
+        await db.commit()
+        await email_service.send_password_reset_email(user.email, user.password_reset_token)
+
+    async def reset_password(self, db: AsyncSession, token: str, new_password: str) -> bool:
+        result = await db.execute(select(User).where(User.password_reset_token == token))
+        user = result.scalar_one_or_none()
+        if not user or not user.password_reset_sent_at:
+            return False
+        if datetime.now(timezone.utc) - user.password_reset_sent_at > timedelta(hours=2):
+            return False
+        user.hashed_password = get_password_hash(new_password)
+        user.password_reset_token = None
+        user.password_reset_sent_at = None
+        await db.commit()
+        return True
+
+    async def verify_email(self, db: AsyncSession, token: str) -> bool:
+        result = await db.execute(select(User).where(User.email_verification_token == token))
+        user = result.scalar_one_or_none()
+        if not user:
+            return False
+        user.is_email_verified = True
+        user.email_verification_token = None
+        await db.commit()
+        return True
 
     async def update_streak(self, db: AsyncSession, user: User) -> int:
         today = date.today()
@@ -139,7 +191,7 @@ class UserService:
             greeting = "Good Evening"
 
         return {
-            "user_greeting": f"{greeting}, {user.full_name or user.username}",
+            "user_greeting": f"{greeting}, {user.first_name or user.username}",
             "streak": user.current_streak,
             "xp_points": user.xp_points,
             "level": user.level,

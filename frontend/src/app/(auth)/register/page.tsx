@@ -10,7 +10,7 @@ import { useAuthStore } from '@/lib/store';
 export default function RegisterPage() {
   const router = useRouter();
   const { setAuth } = useAuthStore();
-  const [form, setForm] = useState({ email: '', username: '', password: '', full_name: '' });
+  const [form, setForm] = useState({ email: '', username: '', password: '', first_name: '', last_name: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -52,20 +52,29 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm text-gray-400 mb-2 block">Full Name</label>
+              <label className="text-sm text-gray-400 mb-2 block">First Name</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-                <input type="text" className="pm-input pl-10" placeholder="Alex Chen"
-                  value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+                <input type="text" className="pm-input pl-10" placeholder="Alex"
+                  value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} />
               </div>
             </div>
             <div>
-              <label className="text-sm text-gray-400 mb-2 block">Username</label>
+              <label className="text-sm text-gray-400 mb-2 block">Last Name</label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">@</span>
-                <input type="text" className="pm-input pl-8" placeholder="alexchen" required
-                  value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                <input type="text" className="pm-input pl-10" placeholder="Chen"
+                  value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} />
               </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="text-sm text-gray-400 mb-2 block">Username</label>
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">@</span>
+              <input type="text" className="pm-input pl-8" placeholder="alexchen" required
+                value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
             </div>
           </div>
 

@@ -2,8 +2,13 @@ export interface User {
   id: number;
   email: string;
   username: string;
-  full_name?: string;
+  first_name?: string;
+  last_name?: string;
   avatar_url?: string;
+  is_email_verified: boolean;
+  study_hours_per_day: number;
+  learning_preferences?: Record<string, unknown>;
+  goals?: string;
   xp_points: number;
   level: number;
   current_streak: number;
@@ -30,7 +35,11 @@ export interface RoadmapTask {
   is_completed: boolean;
   completed_at?: string;
   confidence_level?: number;
+  weak_score: number;
   notes?: string;
+  scheduled_day?: number;
+  next_review_at?: string;
+  repeat_interval_days: number;
 }
 
 export interface RoadmapTopic {
@@ -39,6 +48,7 @@ export interface RoadmapTopic {
   description?: string;
   order_index: number;
   estimated_hours: number;
+  confidence_target: number;
   is_completed: boolean;
   completion_percentage: number;
   tasks: RoadmapTask[];
@@ -50,6 +60,8 @@ export interface RoadmapPhase {
   description?: string;
   order_index: number;
   duration_weeks: number;
+  milestone?: string;
+  dependencies?: string[];
   is_locked: boolean;
   is_completed: boolean;
   completion_percentage: number;
@@ -68,6 +80,8 @@ export interface Roadmap {
   completion_percentage: number;
   current_phase_index: number;
   is_ai_generated: boolean;
+  execution_strategy?: string;
+  portfolio_projects?: string[];
   created_at: string;
   phases: RoadmapPhase[];
 }
@@ -128,4 +142,5 @@ export interface GenerateRoadmapRequest {
   duration_weeks: number;
   daily_hours: number;
   experience_level: string;
+  preferences?: Record<string, unknown>;
 }
